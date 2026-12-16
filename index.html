@@ -17,7 +17,7 @@
 --bg:light-dark(#F2F2F7,#000);--cell:light-dark(#fff,#1C1C1E);--cell2:light-dark(#E9E9EE,#2C2C2E);--fill:light-dark(rgba(120,120,128,.12),rgba(120,120,128,.24));
 --label:light-dark(#000,#fff);--label2:light-dark(rgba(60,60,67,.6),rgba(235,235,245,.6));--label3:light-dark(rgba(60,60,67,.3),rgba(235,235,245,.3));
 --sep:light-dark(rgba(60,60,67,.29),rgba(84,84,88,.65));--tint:light-dark(#C98500,#FFD60A);--tintFill:light-dark(#FFCC00,#FFD60A);--onTint:#1C1A10;
---green:light-dark(#34C759,#30D158);--red:light-dark(#FF3B30,#FF453A);--orange:light-dark(#FF9500,#FF9F0A);
+--green:light-dark(#34C759,#30D158);--gray:light-dark(#8E8E93,#8E8E93);--red:light-dark(#FF3B30,#FF453A);--orange:light-dark(#FF9500,#FF9F0A);
 --glass:light-dark(rgba(249,249,249,.72),rgba(28,28,30,.66));--glassEdge:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.12));
 --spring:cubic-bezier(.32,.72,0,1);--r:12px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -63,7 +63,7 @@ ol,ul{list-style:none;margin:0;padding:0}
 .fg.drag{transition:none}
 .acts{position:absolute;inset:0 0 0 auto;display:flex}
 .acts button{width:80px;color:#fff;font-size:15px;font-weight:500;display:grid;place-items:center;align-content:center;gap:2px}
-.acts .a-left{background:var(--orange)}.acts .a-seat{background:var(--green)}
+.acts .a-left{background:var(--gray)}.acts .a-seat{background:var(--green)}
 .acts svg{width:22px;height:22px}
 .badge{width:40px;height:40px;border-radius:50%;background:var(--tintFill);color:var(--onTint);display:grid;place-items:center;font-weight:700;font-size:19px;font-variant-numeric:tabular-nums;line-height:1}
 .ttl{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -81,9 +81,28 @@ ol,ul{list-style:none;margin:0;padding:0}
 .empty b{display:block;color:var(--label);font-size:20px;font-weight:600;margin-bottom:4px}
 .drow{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 16px;min-height:60px}
 .st{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff}
-.st.seated{background:var(--green)}.st.left{background:var(--orange)}
+.st.seated{background:var(--orange)}.st.left{background:var(--gray)}.st.gone{background:var(--green)}
+.drow{cursor:pointer;transition:background .15s}.drow.flash{background:var(--cell2)}
 .st svg{width:20px;height:20px}
 .over{color:var(--red)}.under{color:var(--green)}
+/* floor map */
+.floor{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:center;background:var(--cell);border-radius:var(--r);padding:10px 16px 10px 10px;margin-top:12px;width:100%;text-align:left;transition:transform .3s var(--spring)}
+.floor:active{transform:scale(.98)}
+.floor svg{width:132px;height:133px;display:block}
+.floor h3{margin:0 0 6px;font-size:17px;font-weight:600}
+.leg{display:grid;gap:4px;font-size:15px;color:var(--label2);letter-spacing:-.24px}
+.leg span{display:flex;align-items:center;gap:8px}.leg b{color:var(--label);font-weight:600;font-variant-numeric:tabular-nums}
+.leg i{width:10px;height:10px;border-radius:3px;flex:none}
+.leg .o{background:var(--green)}.leg .x{background:var(--orange)}
+.floor small{display:block;margin-top:6px;font-size:13px;color:var(--tint)}
+.map .tb{rx:5px;stroke:none}
+.map .free{fill:var(--green)}.map .busy{fill:var(--orange)}
+.map .plan{fill:none;stroke:var(--tintFill);stroke-width:3;stroke-dasharray:5 4}
+.map text{font:700 15px -apple-system,system-ui,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.map .lm{fill:var(--fill)}.map .lmt{fill:var(--label2);font-size:11px;font-weight:600;letter-spacing:.5px}
+.bigmap{background:var(--cell);border-radius:var(--r);padding:8px}
+.bigmap svg{width:100%;height:auto;display:block}
+.occ .drow{min-height:52px}
 /* toolbar */
 .bar{transition:opacity .25s;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;display:flex;gap:8px;align-items:center}
 .glass{background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:inset 0 0 0 .5px var(--glassEdge),0 8px 30px rgba(0,0,0,.16)}
@@ -132,7 +151,7 @@ ol,ul{list-style:none;margin:0;padding:0}
 .chips+.list{margin-top:10px}
 .big{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .big button{min-height:50px;border-radius:var(--r);font-weight:600;color:#fff}
-.big .s{background:var(--green)}.big .l{background:var(--orange)}
+.big .s{background:var(--orange)}.big .l{background:var(--gray)}
 .danger{width:100%;background:var(--cell);border-radius:var(--r);color:var(--red);min-height:44px;margin-top:22px}
 .meta{font-size:13px;color:var(--label2);margin:8px 16px 0}
 /* action sheet */
@@ -180,6 +199,7 @@ ol,ul{list-style:none;margin:0;padding:0}
 <div><span>Guests</span><b id="sGuests">0</b></div>
 <div><span>Longest</span><b id="sLong">0<small>m</small></b></div>
 </section>
+<button type="button" class="floor" id="floorBtn" aria-label="Open floor map"><div id="miniMap"></div><div><h3>Floor</h3><div class="leg"><span><i class="o"></i><b id="fOpen">0</b> open</span><span><i class="x"></i><b id="fBusy">0</b> occupied</span></div><small>Tap to view tables</small></div></button>
 
 <div class="seg" id="seg" role="tablist"><i></i>
 <button type="button" role="tab" id="tabLine" aria-selected="true">In Line</button>
@@ -193,7 +213,7 @@ ol,ul{list-style:none;margin:0;padding:0}
 </div>
 
 <div id="doneView" hidden>
-<p class="hint" id="doneSum"></p>
+<p class="hint" id="doneSum"></p><p class="hint" id="doneHint">Double-tap a seated party when they leave to free up the table.</p>
 <ul class="list" id="doneList"></ul>
 <div class="empty" id="doneEmpty" hidden><svg><use href="#i-check"/></svg><b>Nobody Seated Yet</b>Seated and walked-away parties show here with their quoted and actual waits.</div>
 </div>
@@ -215,7 +235,12 @@ ol,ul{list-style:none;margin:0;padding:0}
 <script>
 {
 const K='eggys-waitlist-v1';
-const SIZES=[1,2,3,4,5,6,7,8,9,10,11,12,14,16,20];
+const SIZES=Array.from({length:20},(_,i)=>i+1);
+/* floor plan, page 1 of Eggy's Floor Plan (Dec 2026); x,y,w,h in plan units */
+const TABLES=[[69,102,307,50,92],[68,102,408,50,38],[67,102,455,50,38],[66,102,502,50,38],[65,102,549,50,38],[64,102,595,50,38],[63,102,642,50,38],[62,102,689,50,38],[61,102,736,50,38],[50,68,787,68,46],
+[75,264,332,36,40],[74,264,390,36,44],[73,266,456,32,30],[72,264,507,36,44],[71,266,574,32,30],[41,253,655,40,42],[42,257,735,32,30],
+[31,342,643,34,30],[32,342,698,34,30],[33,342,753,34,30],[21,434,646,36,108],[22,436,785,32,30]];
+const LANDMARKS=[[57,267,36,510,'BANQUETTE',1],[341,355,80,252,'KITCHEN',0],[535,645,50,203,'BAR',0]];
 const CHIPS=['Kids','High Chair','Birthday','Anniversary','Allergy','Booth','Wheelchair'];
 const NOTES=[null,...CHIPS];
 const QUOTES=[null,0,5,10,15,20,25,30,35,40,45,50,55,60,75,90];
@@ -243,9 +268,9 @@ function put(p,quiet){p.updatedAt=Date.now();S.parties[p.id]=p;if(!S.pending.inc
 
 const inflight=new Set();
 const toRow=p=>({id:p.id,day:p.day,pos:p.pos,size:p.size,name:p.name||'',table_name:p.table||'',tags:p.tags||[],note:p.note||'',quote_min:p.quoteMin??null,
-  status:p.status,check_in_at:p.checkInAt,seated_at:p.seatedAt||null,left_at:p.leftAt||null,created_at:p.createdAt||p.checkInAt,updated_at:p.updatedAt,deleted:!!p.deleted});
+  status:p.status,check_in_at:p.checkInAt,seated_at:p.seatedAt||null,left_at:p.leftAt||null,departed_at:p.departedAt||null,created_at:p.createdAt||p.checkInAt,updated_at:p.updatedAt,deleted:!!p.deleted});
 const fromRow=r=>({id:r.id,day:r.day,pos:r.pos,size:r.size,name:r.name||'',table:r.table_name||'',tags:r.tags||[],note:r.note||'',quoteMin:r.quote_min,
-  status:r.status,checkInAt:+r.check_in_at,seatedAt:r.seated_at?+r.seated_at:null,leftAt:r.left_at?+r.left_at:null,createdAt:+r.created_at,updatedAt:+r.updated_at,deleted:!!r.deleted});
+  status:r.status,checkInAt:+r.check_in_at,seatedAt:r.seated_at?+r.seated_at:null,leftAt:r.left_at?+r.left_at:null,departedAt:r.departed_at?+r.departed_at:null,createdAt:+r.created_at,updatedAt:+r.updated_at,deleted:!!r.deleted});
 function syncLabel(){setSync(S.pending.length?(navigator.onLine?'Syncing '+S.pending.length+'…':'Offline · '+S.pending.length+' saved on phone, will sync'):(dbReady?'Synced':'Connecting…'))}
 function flush(){
   if(!db)return;
@@ -403,14 +428,15 @@ function remove(id){const prev={...S.parties[id]};put({...prev,deleted:true});ha
 
 /* add / edit sheet */
 let draft=null,editId=null;
+let sheetMode='party';
 function openSheet(id){
-  closeSwipes();editId=id||null;
+  closeSwipes();editId=id||null;sheetMode='party';$('sCancel').style.visibility='';
   const w=waiting();
-  draft=id?{...S.parties[id],tags:[...(S.parties[id].tags||[])]}:{size:null,name:'',table:'',tags:[],note:'',quoteMin:null};
+  draft=id?{...S.parties[id],tags:[...(S.parties[id].tags||[])]}:{size:2,name:'',table:'',tags:[],note:'',quoteMin:null};
   $('sheetTitle').textContent=id?label(draft):'New Party';$('sSave').textContent=id?'Done':'Add';
   const pos=id?w.findIndex(x=>x.id===id)+1:w.length+1;
-  $('sbody').innerHTML=`<p class="cap">Party Size</p><div class="sizes" id="dSizes" role="radiogroup" aria-label="Party size"></div>
-<p class="cap">Guest</p><div class="list"><label class="fld"><span>Name</span><input id="dName" placeholder="Optional" autocomplete="off" enterkeyhint="next"></label>
+  $('sbody').innerHTML=`<p class="cap">Guest</p><div class="list"><button type="button" class="prow" id="pSize" aria-expanded="false"><span>Party Size</span><span class="v" id="vSize"></span></button><div class="wheel" id="wSize"><div class="sc" role="listbox" aria-label="Party size"></div></div>
+<label class="fld"><span>Name</span><input id="dName" placeholder="Optional" autocomplete="off" enterkeyhint="next"></label>
 <label class="fld"><span>Table</span><input id="dTable" placeholder="e.g. 12" autocomplete="off" enterkeyhint="done" inputmode="numeric" pattern="[0-9]*"></label></div>
 <p class="cap">Notes</p><div class="list"><button type="button" class="prow" id="pNote" aria-expanded="false"><span>Special Note</span><span class="v" id="vNote"></span></button><div class="wheel" id="wNote"><div class="sc" role="listbox" aria-label="Special note"></div></div>
 <label class="fld" style="grid-template-columns:minmax(0,1fr)"><input id="dNote" placeholder="Add details, like 2 kids or stroller" autocomplete="off" enterkeyhint="done" aria-label="Note details"></label></div>
@@ -419,15 +445,17 @@ ${id?`<p class="cap">Status</p><div class="big"><button type="button" class="s" 
 <p class="meta">Checked in ${clock(draft.checkInAt)} · #${pos} in line</p><button type="button" class="danger" id="dDel">Remove from List</button>`:`<p class="meta">Goes to the back of the line, #${pos}.</p>`}`;
   $('dName').value=draft.name||'';$('dTable').value=draft.table||'';$('dNote').value=draft.note||'';
   drawDraft();
+  wheel('pSize','wSize','vSize',SIZES,v=>v+(v===1?' guest':' guests'),()=>draft.size,v=>{draft.size=v});
   wheel('pNote','wNote','vNote',NOTES,v=>v||'None',()=>draft.tags[0]??null,v=>{draft.tags=v?[v]:[]});
   wheel('pQ','wQ','vQ',QUOTES,qLabel,()=>draft.quoteMin,v=>{draft.quoteMin=v});
   $('dName').oninput=e=>{draft.name=e.target.value};$('dTable').oninput=e=>{draft.table=e.target.value};$('dNote').oninput=e=>{draft.note=e.target.value};
   for(const k of ['dName','dTable','dNote'])$(k).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();k==='dName'?$('dTable').focus():e.target.blur()}};
+  for(const k of ['dName','dTable','dNote'])$(k).addEventListener('focus',()=>{for(const w of document.querySelectorAll('.wheel.open')){w.classList.remove('open');document.querySelector(`[aria-controls="${w.id}"]`)?.setAttribute('aria-expanded','false')}});
   if(id){$('dSeat').onclick=()=>{save(true);closeSheet();finish(id,'seated')};$('dLeft').onclick=()=>{save(true);closeSheet();finish(id,'left')};$('dDel').onclick=()=>{closeSheet();remove(id)}}
   $('scrim').classList.add('on');$('scrim').onclick=closeSheet;document.body.classList.add('modal');
   const sh=$('sheet');sh.style.transform='';sh.classList.add('on');sh.setAttribute('aria-hidden','false');
   $('sbody').scrollTop=0;
-  setTimeout(()=>{const b=$('dSizes').querySelector('[aria-pressed=true]');if(b)b.scrollIntoView({inline:'center',block:'nearest'})},50);
+  if(!id)$('pSize').click();
 }
 /* iOS-style inline wheel picker */
 function wheel(rowId,wrapId,valId,items,lab,get,set){
@@ -451,7 +479,6 @@ function wheel(rowId,wrapId,valId,items,lab,get,set){
 }
 function drawDraft(){
   const tap=(el,items,lab,on,f)=>{el.innerHTML=items.map((v,i)=>`<button type="button" data-i="${i}" aria-pressed="${on(v)}">${esc(lab(v))}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;haptic();f(items[+b.dataset.i]);drawDraft()}};
-  tap($('dSizes'),SIZES,v=>v,v=>v===draft.size,v=>{draft.size=v});
   $('sSave').disabled=!draft.size;
 }
 function save(silent){
@@ -461,8 +488,8 @@ function save(silent){
   else{const w=waiting(),now=Date.now();put({id:uid(),day:today(),pos:w.length?w[w.length-1].pos+1:1,...clean,status:'waiting',checkInAt:now,seatedAt:null,leftAt:null,createdAt:now})}
   return true;
 }
-function closeSheet(){const sh=$('sheet');sh.classList.remove('on');sh.style.transform='';sh.setAttribute('aria-hidden','true');$('scrim').classList.remove('on');document.body.classList.remove('modal');document.activeElement&&document.activeElement.blur();draft=null;editId=null}
-$('sSave').onclick=()=>{const isNew=!editId;if(save()){haptic();closeSheet();if(isNew){setTab('line');setTimeout(()=>{const l=$('list').lastElementChild;if(l)l.scrollIntoView({block:'nearest',behavior:'smooth'})},80)}}};
+function closeSheet(){sheetMode='party';const sh=$('sheet');sh.classList.remove('on');sh.style.transform='';sh.setAttribute('aria-hidden','true');$('scrim').classList.remove('on');document.body.classList.remove('modal');document.activeElement&&document.activeElement.blur();draft=null;editId=null}
+$('sSave').onclick=()=>{if(sheetMode==='map'){closeSheet();return}const isNew=!editId;if(save()){haptic();closeSheet();if(isNew){setTab('line');setTimeout(()=>{const l=$('list').lastElementChild;if(l)l.scrollIntoView({block:'nearest',behavior:'smooth'})},80)}}};
 $('sCancel').onclick=closeSheet;
 $('addBtn').onclick=()=>{haptic();openSheet(null)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('asheet').classList.contains('on'))closeActions();else if($('sheet').classList.contains('on'))closeSheet()}});
@@ -495,18 +522,58 @@ function render(){
   const avgDiff=withQ.length?Math.round(withQ.reduce((s,p)=>s+mins(p.seatedAt-p.checkInAt)-p.quoteMin,0)/withQ.length):null;
   $('tabDone').textContent='Seated & Left'+(d.length?' ('+d.length+')':'');
   $('doneSum').textContent=d.length?`${seated.length} seated · ${d.length-seated.length} left`+(avg!=null?` · average wait ${fmt(avg)}`:'')+(avgDiff!=null?` · ${Math.abs(avgDiff)}m ${avgDiff>0?'over':'under'} quote on average`:''):'';
-  $('doneList').hidden=!d.length;$('doneEmpty').hidden=d.length>0;$('doneSum').hidden=!d.length;
+  $('doneList').hidden=!d.length;$('doneEmpty').hidden=d.length>0;$('doneSum').hidden=!d.length;$('doneHint').hidden=!seated.some(p=>!p.departedAt);
+  drawMaps();
   $('doneList').innerHTML=d.map(p=>{const end=p.seatedAt||p.leftAt,a=mins(end-p.checkInAt),df=p.quoteMin==null?null:a-p.quoteMin;
-    return `<li class="drow"><div class="st ${p.status}"><svg><use href="#i-${p.status==='seated'?'check':'walk'}"/></svg></div>
-<div><div class="ttl">${esc(label(p))} <span style="color:var(--label2);font-weight:400">· ${esc(p.size)}</span></div><div class="sub">${p.status==='seated'?'Seated':'Left'} ${clock(end)}${p.table?' · Table '+esc(p.table):''}</div></div>
+    const gone=p.status==='seated'&&p.departedAt;
+    return `<li class="drow" data-id="${esc(p.id)}"><div class="st ${gone?'gone':p.status}"><svg><use href="#i-${p.status==='seated'?'check':'walk'}"/></svg></div>
+<div><div class="ttl">${esc(label(p))} <span style="color:var(--label2);font-weight:400">· ${esc(p.size)}</span></div><div class="sub">${p.status==='seated'?(gone?'Gone '+clock(p.departedAt):'Seated '+clock(end)):'Left '+clock(end)}${p.table?' · Table '+esc(p.table):''}</div></div>
 <div class="time"><b>${fmt(a)}</b><span class="${df==null?'':df>0?'over':'under'}">${df==null?'no quote':(df>0?'+':'−')+Math.abs(df)+'m vs quote'}</span></div></li>`}).join('');
 }
+
+/* double-tap a seated party when they leave the building */
+{let lastT=0,lastId=null;
+  const fire=id=>{const p=S.parties[id];if(!p||p.status!=='seated')return;const prev={...p};haptic();
+    const li=$('doneList').querySelector(`[data-id="${CSS.escape(id)}"]`);if(li){li.classList.add('flash');setTimeout(()=>li.classList.remove('flash'),200)}
+    put({...p,departedAt:p.departedAt?null:Date.now()});toast(p.departedAt?'Back at the table: '+label(p):'Table '+(p.table||'')+' is open · '+label(p)+' left',prev)};
+  $('doneList').addEventListener('pointerup',e=>{const li=e.target.closest('.drow');if(!li)return;const now=Date.now();
+    if(lastId===li.dataset.id&&now-lastT<350){lastT=0;lastId=null;fire(li.dataset.id)}else{lastT=now;lastId=li.dataset.id}});
+  $('doneList').addEventListener('dblclick',e=>e.preventDefault());}
+
+/* floor map */
+const tkey=t=>String(t||'').replace(/\D+/g,'');
+function tableState(){const busy=new Map(),plan=new Set();
+  for(const p of todays()){const k=tkey(p.table);if(!k)continue;
+    if(p.status==='seated'&&!p.departedAt)busy.set(k,p);else if(p.status==='waiting')plan.add(k)}
+  return {busy,plan}}
+function mapSVG(big){const {busy,plan}=tableState();
+  const lm=LANDMARKS.map(([x,y,w,h,t,v])=>`<rect class="lm" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>`+(big?`<text class="lmt" x="${x+w/2}" y="${y+h/2}"${v?` transform="rotate(-90 ${x+w/2} ${y+h/2})"`:''}>${t}</text>`:'')).join('');
+  const tb=TABLES.map(([n,x,y,w,h])=>{const k=String(n),b=busy.get(k);
+    return `<g><title>Table ${n}${b?': '+esc(label(b)):' open'}</title><rect rx="5" class="tb ${b?'busy':'free'}" x="${x}" y="${y}" width="${w}" height="${h}"/>`+(plan.has(k)&&!b?`<rect class="plan" x="${x-4}" y="${y-4}" width="${w+8}" height="${h+8}" rx="8"/>`:'')+(big?`<text x="${x+w/2}" y="${y+h/2}">${n}</text>`:'')+'</g>'}).join('');
+  return `<svg class="map" viewBox="50 262 540 595" role="img" aria-label="Floor map: ${busy.size} of ${TABLES.length} tables occupied">${lm}${tb}</svg>`}
+function drawMaps(){const {busy}=tableState();const n=TABLES.filter(t=>busy.has(String(t[0]))).length;
+  $('miniMap').innerHTML=mapSVG(false);$('fOpen').textContent=TABLES.length-n;$('fBusy').textContent=n;
+  if(sheetMode==='map'&&$('bigMap'))fillMapSheet()}
+function fillMapSheet(){const {busy}=tableState();
+  const rows=[...busy.entries()].sort((a,b)=>+a[0]-+b[0]);
+  $('bigMap').innerHTML=mapSVG(true);
+  $('mapSub').textContent=`${TABLES.length-busy.size} open · ${busy.size} occupied`;
+  $('occ').innerHTML=rows.length?rows.map(([t,p])=>`<li class="drow" data-id="${esc(p.id)}"><div class="st seated"><b style="font-size:15px">${esc(t)}</b></div><div><div class="ttl">${esc(label(p))} <span style="color:var(--label2);font-weight:400">· ${esc(p.size)}</span></div><div class="sub">Seated ${clock(p.seatedAt)} · ${fmt(mins(Date.now()-p.seatedAt))} at table</div></div><div></div></li>`).join(''):'<li class="drow"><div></div><div class="sub">Every table is open.</div></li>'}
+function openMap(){closeSwipes();sheetMode='map';editId=null;draft=null;
+  $('sheetTitle').textContent='Floor';$('sSave').textContent='Done';$('sSave').disabled=false;$('sCancel').style.visibility='hidden';
+  $('sbody').innerHTML='<p class="meta" id="mapSub" style="margin:0 16px 10px;text-align:center"></p><div class="bigmap" id="bigMap"></div><div class="leg" style="grid-auto-flow:column;justify-content:center;gap:18px;margin:12px 0"><span><i class="o"></i>Open</span><span><i class="x"></i>Occupied</span><span><i style="border:2px dashed var(--tintFill)"></i>Planned</span></div><p class="cap">Occupied Tables</p><ul class="list occ" id="occ"></ul><p class="meta">Double-tap a party here or under Seated &amp; Left when they leave.</p>';
+  fillMapSheet();
+  {let lt=0,li0=null;$('occ').addEventListener('pointerup',e=>{const li=e.target.closest('.drow[data-id]');if(!li)return;const now=Date.now();
+    if(li0===li.dataset.id&&now-lt<350){lt=0;li0=null;const p=S.parties[li.dataset.id];if(p){const prev={...p};haptic();put({...p,departedAt:Date.now()});toast('Table '+(p.table||'')+' is open · '+label(p)+' left',prev)}}else{lt=now;li0=li.dataset.id}})}
+  $('scrim').classList.add('on');$('scrim').onclick=closeSheet;document.body.classList.add('modal');
+  const sh=$('sheet');sh.style.transform='';sh.classList.add('on');sh.setAttribute('aria-hidden','false');$('sbody').scrollTop=0}
+$('floorBtn').onclick=()=>{haptic();openMap()};
 
 /* export */
 const exportData=()=>({source:'eggys-host-waitlist',version:1,day:today(),exportedAt:new Date().toISOString(),
   parties:todays().sort((a,b)=>a.checkInAt-b.checkInAt).map(p=>({id:p.id,linePosition:p.status==='waiting'?p.pos:null,partySize:p.size,guestName:p.name,intendedTable:p.table,
     noteTags:p.tags||[],note:p.note,status:p.status,checkInAt:new Date(p.checkInAt).toISOString(),seatedAt:p.seatedAt?new Date(p.seatedAt).toISOString():null,
-    leftAt:p.leftAt?new Date(p.leftAt).toISOString():null,quotedWaitMin:p.quoteMin,actualWaitMin:(p.seatedAt||p.leftAt)?mins((p.seatedAt||p.leftAt)-p.checkInAt):null}))});
+    leftAt:p.leftAt?new Date(p.leftAt).toISOString():null,departedAt:p.departedAt?new Date(p.departedAt).toISOString():null,quotedWaitMin:p.quoteMin,actualWaitMin:(p.seatedAt||p.leftAt)?mins((p.seatedAt||p.leftAt)-p.checkInAt):null}))});
 const copyJson=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(exportData(),null,2));toast("Copied today's list",null)}catch(e){toast('Copy was blocked',null)}};
 const dlJson=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(exportData(),null,2)],{type:'application/json'}));
   const a=document.createElement('a');a.href=u;a.download='eggys-waitlist-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
