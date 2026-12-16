@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eggy's host waitlist</title>
+<meta name="description" content="A phone-first restaurant waitlist for a host walking the line outside. The host logs each party in line order with party size, guest name, intended table and a special note, then marks them seated or left. Live wait clocks, quoted versus actual wait, drag to reorder, and JSON export. Yolk-yellow header with big tap targets, like a digital host stand clipboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf6,#15130e);--card:light-dark(#ffffff,#221f17);--ink:light-dark(#1d1a14,#f6f1e3);--mute:light-dark(#6b6455,#b3ab98);
+--line:light-dark(#e8e1cf,#3a3527);--yolk:#ffc21a;--yolkdk:light-dark(#f2b200,#ffc21a);--hot:#e2412d;--ok:light-dark(#1f7a4d,#5fd39a);--field:light-dark(#fbf8ef,#191710)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 14px;background:var(--field);border:1.5px solid var(--line);font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input{font-size:16px;min-height:44px;width:100%;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--field)}
+header{background:var(--yolk);color:#1d1a14;padding:18px 16px 16px}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
+.sub{margin:4px 0 12px;font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stats div{background:#1d1a14;color:#ffc21a;border-radius:14px;padding:8px 10px}
+.stats b{display:block;font-size:26px;line-height:1.1;color:#fff}
+.stats span{font-size:13px}
+main{padding:14px 16px 120px}
+h2{font-size:20px;margin:22px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2 small{font-size:14px;color:var(--mute);font-weight:500}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px}
+.lbl{font-size:13px;color:var(--mute);font-weight:700;margin:10px 0 6px}
+.lbl:first-child{margin-top:0}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills button{min-width:44px;padding:0 12px}
+.pills button[aria-pressed=true]{background:var(--yolk);border-color:var(--yolkdk);color:#1d1a14}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.add{width:100%;margin-top:14px;background:#1d1a14;color:#ffc21a;border-color:#1d1a14;font-size:18px;min-height:54px}
+:root:not([data-theme=light]) .add{background:light-dark(#1d1a14,#ffc21a);color:light-dark(#ffc21a,#1d1a14);border-color:transparent}
+#list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.row{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:10px;position:relative}
+.row.drag{box-shadow:0 10px 30px #0004;z-index:5;border-color:var(--yolkdk)}
+.row.late .clock{color:var(--hot)}
+.top{display:grid;grid-template-columns:36px 64px minmax(0,1fr) auto;gap:8px;align-items:center}
+.handle{touch-action:none;min-height:44px;padding:0;display:grid;place-items:center;background:none;border:0;color:var(--mute);font-size:13px;line-height:1}
+.handle i{display:block;font-style:normal;font-size:20px;letter-spacing:1px}
+.size{background:var(--yolk);color:#1d1a14;border:0;font-size:20px;line-height:1;padding:0;height:56px;border-radius:14px}
+.size small{display:block;font-size:12px;font-weight:700}
+.clock{text-align:end;font-weight:800;font-size:20px;line-height:1.1;white-space:nowrap}
+.clock small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.cells{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.8fr);gap:6px;margin-top:8px}
+.cells label{font-size:12px;color:var(--mute);font-weight:700;display:grid;gap:2px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tags span{background:var(--yolk);color:#1d1a14;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px}
+.more{display:none;border-top:1.5px dashed var(--line);margin-top:10px;padding-top:4px}
+.row.open .more{display:block}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 54px;gap:8px;margin-top:10px}
+.seat{background:var(--ok);color:#fff;border-color:transparent}
+:root:not([data-theme=light]) .seat{color:light-dark(#fff,#0d2a1b)}
+.left{color:var(--hot)}
+.edit[aria-expanded=true]{background:var(--yolk);color:#1d1a14}
+.empty{color:var(--mute);text-align:center;padding:28px 12px;border:2px dashed var(--line);border-radius:18px}
+.del{color:var(--hot);margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute)}
+td.n{text-align:end;white-space:nowrap}
+.over{color:var(--hot);font-weight:700}.under{color:var(--ok);font-weight:700}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#1d1a14;color:#fff;border-radius:14px;padding:6px 6px 6px 16px;display:none;align-items:center;gap:12px;z-index:9;box-shadow:0 8px 24px #0005;max-width:calc(100vw - 24px)}
+#toast.on{display:flex}
+#toast button{background:#ffc21a;color:#1d1a14;border:0}
+.sync{font-size:13px}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:520px){h1{font-size:30px}.stats b{font-size:21px}.stats span{font-size:12px}.stats div{padding:6px 8px}
+}
+@media(max-width:600px){table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Eggy's waitlist</h1>
+<p class="sub"><span id="today"></span> · <span class="sync" id="sync">Saved on this phone</span></p>
+<div class="stats">
+<div><b id="sParties">0</b><span>parties waiting</span></div>
+<div><b id="sGuests">0</b><span>guests waiting</span></div>
+<div><b id="sLong">0m</b><span>longest wait</span></div>
+<div><b id="sAvg">–</b><span>avg actual wait</span></div>
+</div>
+</div></header>
+
+<main class="wrap">
+<h2>Next in line <small>add front to back</small></h2>
+<form class="panel" id="addForm" autocomplete="off">
+<div class="lbl">Party size</div>
+<div class="pills" id="fSize"></div>
+<div class="grid2" style="margin-top:4px">
+<div><div class="lbl">Guest name</div><input id="fName" placeholder="e.g. Martinez"></div>
+<div><div class="lbl">Intended table</div><input id="fTable" placeholder="e.g. 12 or patio 3"></div>
+</div>
+<div class="lbl">Special note</div>
+<div class="pills" id="fChips"></div>
+<input id="fNote" placeholder="Anything else, e.g. 2 kids, stroller" style="margin-top:6px">
+<div class="lbl">Quoted wait</div>
+<div class="pills" id="fQuote"></div>
+<button class="add" type="submit">Add to line</button>
+</form>
+
+<h2>In line <small id="lineCount"></small></h2>
+<ol id="list"></ol>
+<div class="empty" id="empty" hidden>No one waiting. Add the first party at the front of the line above.</div>
+
+<h2>Seated and left today <small id="doneCount"></small></h2>
+<div class="panel">
+<div id="doneWrap"></div>
+<div class="tools">
+<button type="button" id="copyJson">Copy today as JSON</button>
+<button type="button" id="dlJson" hidden>Download JSON</button>
+</div>
+<p class="note">Over the quote shows in red, under in green. The export is the format the master dashboard will read.</p>
+</div>
+</main>
+<div id="toast" role="status"><span id="toastMsg"></span><button type="button" id="undo">Undo</button></div>
+
+<script>
+{
+const K='eggys-waitlist-v1';
+const SIZES=[1,2,3,4,5,6,7,8,10,12];
+const CHIPS=['Kids','High chair','Birthday','Anniversary','Allergy','Patio','Booth','Wheelchair'];
+const QUOTES=[0,5,10,15,20,30,45,60];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dayOf=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const today=()=>dayOf(Date.now());
+const mins=ms=>Math.max(0,Math.floor(ms/60000));
+const fmt=m=>m<60?m+'m':Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+let S={parties:{},pending:[]};
+try{const raw=localStorage.getItem(K);if(raw){const v=JSON.parse(raw);if(v&&v.parties)S={parties:v.parties,pending:v.pending||[]}}}catch(e){}
+const persist=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+
+let db=null,dbReady=false;
+const setSync=t=>{$('sync').textContent=t};
+
+function put(p,quiet){p.updatedAt=Date.now();S.parties[p.id]=p;if(!S.pending.includes(p.id))S.pending.push(p.id);persist();if(!quiet)render();flush()}
+
+const inflight=new Set();
+const toRow=p=>({id:p.id,day:p.day,pos:p.pos,size:p.size,name:p.name||'',table_name:p.table||'',tags:p.tags||[],note:p.note||'',quote_min:p.quoteMin??null,
+  status:p.status,check_in_at:p.checkInAt,seated_at:p.seatedAt||null,left_at:p.leftAt||null,created_at:p.createdAt||p.checkInAt,updated_at:p.updatedAt,deleted:!!p.deleted});
+const fromRow=r=>({id:r.id,day:r.day,pos:r.pos,size:r.size,name:r.name||'',table:r.table_name||'',tags:r.tags||[],note:r.note||'',quoteMin:r.quote_min,
+  status:r.status,checkInAt:+r.check_in_at,seatedAt:r.seated_at?+r.seated_at:null,leftAt:r.left_at?+r.left_at:null,createdAt:+r.created_at,updatedAt:+r.updated_at,deleted:!!r.deleted});
+function syncLabel(){setSync(S.pending.length?(navigator.onLine?'Syncing '+S.pending.length+'…':'Offline · '+S.pending.length+' saved on phone, will sync'):(dbReady?'Synced':'Connecting…'))}
+function flush(){
+  if(!db)return;
+  if(!navigator.onLine){syncLabel();return}
+  for(const id of [...S.pending]){
+    const p=S.parties[id];if(!p){S.pending=S.pending.filter(x=>x!==id);continue}
+    const key=id+'@'+p.updatedAt;if(inflight.has(key))continue;inflight.add(key);
+    db.from('parties').upsert(toRow(p)).then(({error})=>{
+      inflight.delete(key);
+      if(error){setSync('Saved on this phone · sync error, retrying');return}
+      if(!S.parties[id]||S.parties[id].updatedAt===p.updatedAt){S.pending=S.pending.filter(x=>x!==id);persist()}
+      syncLabel();
+    },()=>{inflight.delete(key);syncLabel()});
+  }
+  syncLabel();
+}
+setInterval(()=>{if(db&&!dbReady)pull().catch(()=>{});if(S.pending.length)flush()},15000);
+
+const todays=()=>Object.values(S.parties).filter(p=>!p.deleted&&p.day===today());
+const waiting=()=>todays().filter(p=>p.status==='waiting').sort((a,b)=>a.pos-b.pos);
+
+/* add form */
+let fSize=4,fChips=new Set(),fQuote=null;
+function pills(el,items,label,isOn,onTap){
+  el.innerHTML=items.map((v,i)=>`<button type="button" data-i="${i}" aria-pressed="${isOn(v)}">${esc(label(v))}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;onTap(items[+b.dataset.i]);};
+}
+function drawForm(){
+  pills($('fSize'),SIZES,v=>v+(v===12?'+':''),v=>v===fSize,v=>{fSize=v;drawForm()});
+  pills($('fChips'),CHIPS,v=>v,v=>fChips.has(v),v=>{fChips.has(v)?fChips.delete(v):fChips.add(v);drawForm()});
+  pills($('fQuote'),QUOTES,v=>v===0?'No wait':v+' min',v=>v===fQuote,v=>{fQuote=fQuote===v?null:v;drawForm()});
+}
+$('addForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const w=waiting(),now=Date.now();
+  put({id:uid(),day:today(),pos:w.length?w[w.length-1].pos+1:1,size:fSize,name:$('fName').value.trim(),table:$('fTable').value.trim(),
+    tags:[...fChips],note:$('fNote').value.trim(),quoteMin:fQuote,status:'waiting',checkInAt:now,seatedAt:null,leftAt:null,createdAt:now});
+  $('fName').value='';$('fTable').value='';$('fNote').value='';fChips=new Set();fQuote=null;drawForm();
+  $('fName').blur();
+});
+
+/* rows */
+const rows=new Map();let openId=null;
+function rowEl(p){
+  const li=document.createElement('li');li.className='row';li.dataset.id=p.id;
+  li.innerHTML=`<div class="top">
+<button type="button" class="handle" aria-label="Drag to reorder"><i>⋮⋮</i><span class="pos"></span></button>
+<button type="button" class="size" aria-label="Party size"><span class="sz"></span><small>top</small></button>
+<div><div class="nm" style="font-weight:800;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div><div class="tags"></div></div>
+<div class="clock"><span class="cl"></span><small class="qt"></small></div></div>
+<div class="cells">
+<label>Table<input data-f="table" placeholder="Table"></label>
+<label>Special note<input data-f="note" placeholder="Note"></label></div>
+<div class="more"><div class="lbl">Guest name</div><input data-f="name" placeholder="Guest">
+<div class="lbl">Party size</div><div class="pills ps"></div>
+<div class="lbl">Special note</div><div class="pills pc"></div>
+<div class="lbl">Quoted wait</div><div class="pills pq"></div>
+<button type="button" class="del">Remove (added by mistake)</button></div>
+<div class="acts"><button type="button" class="seat">Seated</button><button type="button" class="left">Left</button>
+<button type="button" class="edit" aria-expanded="false" aria-label="More options">•••</button></div>`;
+  li.addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const q={...S.parties[p.id]};q[f]=e.target.value.trim();put(q)});
+  li.querySelector('.seat').onclick=()=>finish(p.id,'seated');
+  li.querySelector('.left').onclick=()=>finish(p.id,'left');
+  const tog=()=>{openId=openId===p.id?null:p.id;render()};
+  li.querySelector('.edit').onclick=tog;li.querySelector('.size').onclick=tog;
+  li.querySelector('.del').onclick=()=>{const prev={...S.parties[p.id]};put({...prev,deleted:true});toast('Removed '+label(prev),prev)};
+  dragify(li);
+  return li;
+}
+const label=p=>(p.name||'Party')+' ('+p.size+')';
+function fill(li,p){
+  li.querySelector('.pos').textContent='#'+(waiting().findIndex(x=>x.id===p.id)+1);
+  li.querySelector('.sz').textContent=p.size;
+  li.querySelector('.nm').textContent=p.name||'Party of '+p.size;
+  li.querySelector('.tags').innerHTML=(p.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('');
+  for(const inp of li.querySelectorAll('input[data-f]'))if(document.activeElement!==inp)inp.value=p[inp.dataset.f]||'';
+  const open=openId===p.id;li.classList.toggle('open',open);li.querySelector('.edit').setAttribute('aria-expanded',open);
+  if(open){
+    const up=ch=>{const q={...S.parties[p.id]};ch(q);put(q)};
+    pills(li.querySelector('.ps'),SIZES,v=>v+(v===12?'+':''),v=>v===p.size,v=>up(q=>q.size=v));
+    pills(li.querySelector('.pc'),CHIPS,v=>v,v=>(p.tags||[]).includes(v),v=>up(q=>{const t=new Set(q.tags||[]);t.has(v)?t.delete(v):t.add(v);q.tags=[...t]}));
+    pills(li.querySelector('.pq'),QUOTES,v=>v===0?'No wait':v+' min',v=>v===p.quoteMin,v=>up(q=>q.quoteMin=q.quoteMin===v?null:v));
+  }
+  tick(li,p);
+}
+function tick(li,p){
+  const m=mins(Date.now()-p.checkInAt);
+  li.querySelector('.cl').textContent=fmt(m);
+  li.querySelector('.qt').textContent=p.quoteMin==null?'no quote':'quoted '+p.quoteMin+'m';
+  li.classList.toggle('late',p.quoteMin!=null&&m>p.quoteMin);
+}
+function finish(id,status){
+  const prev={...S.parties[id]},q={...prev,status};
+  q[status==='seated'?'seatedAt':'leftAt']=Date.now();
+  if(openId===id)openId=null;
+  put(q);toast((status==='seated'?'Seated ':'Marked left: ')+label(prev),prev);
+}
+
+/* drag to reorder */
+let dragging=false;
+function dragify(li){
+  const h=li.querySelector('.handle');
+  h.addEventListener('pointerdown',e=>{
+    e.preventDefault();h.setPointerCapture(e.pointerId);dragging=true;li.classList.add('drag');
+    const list=$('list');let startY=e.clientY,base=li.offsetTop;
+    const move=ev=>{
+      li.style.transform=`translateY(${ev.clientY-startY}px)`;
+      const mid=li.getBoundingClientRect().top+li.offsetHeight/2;
+      const prev=li.previousElementSibling,next=li.nextElementSibling;
+      if(prev){const r=prev.getBoundingClientRect();if(mid<r.top+r.height/2){list.insertBefore(li,prev);const nb=li.offsetTop;startY+=nb-base;base=nb;li.style.transform=`translateY(${ev.clientY-startY}px)`;return}}
+      if(next){const r=next.getBoundingClientRect();if(mid>r.top+r.height/2){list.insertBefore(next,li);const nb=li.offsetTop;startY+=nb-base;base=nb;li.style.transform=`translateY(${ev.clientY-startY}px)`}}
+    };
+    const up=()=>{
+      h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);
+      li.style.transform='';li.classList.remove('drag');dragging=false;
+      [...list.children].forEach((el,i)=>{const p=S.parties[el.dataset.id];if(p&&p.pos!==i+1)put({...p,pos:i+1},true)});
+      render();
+    };
+    h.addEventListener('pointermove',move);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
+  });
+  h.addEventListener('keydown',e=>{
+    if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();
+    const w=waiting(),i=w.findIndex(x=>x.id===li.dataset.id),j=e.key==='ArrowUp'?i-1:i+1;
+    if(j<0||j>=w.length)return;
+    put({...w[i],pos:w[j].pos},true);put({...w[j],pos:w[i].pos});h.focus();
+  });
+}
+
+/* toast + undo */
+let undoP=null,tt=0;
+function toast(msg,prev){undoP=prev;$('toastMsg').textContent=msg;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),6000)}
+$('undo').onclick=()=>{if(undoP)put({...undoP});undoP=null;$('toast').classList.remove('on')};
+
+/* render */
+function render(){
+  if(dragging)return;
+  const w=waiting(),list=$('list');
+  for(const [id,el] of rows)if(!w.some(p=>p.id===id)){el.remove();rows.delete(id)}
+  w.forEach((p,i)=>{
+    let el=rows.get(p.id);if(!el){el=rowEl(p);rows.set(p.id,el)}
+    if(list.children[i]!==el)list.insertBefore(el,list.children[i]||null);
+    fill(el,p);
+  });
+  $('empty').hidden=w.length>0;
+  const g=w.reduce((s,p)=>s+(+p.size||0),0);
+  $('sParties').textContent=w.length;$('sGuests').textContent=g;
+  $('sLong').textContent=w.length?fmt(Math.max(...w.map(p=>mins(Date.now()-p.checkInAt)))):'0m';
+  $('lineCount').textContent=w.length?w.length+(w.length===1?' party · ':' parties · ')+g+' guests':'';
+  const d=todays().filter(p=>p.status!=='waiting').sort((a,b)=>(b.seatedAt||b.leftAt)-(a.seatedAt||a.leftAt));
+  const seated=d.filter(p=>p.status==='seated');
+  const avg=seated.length?Math.round(seated.reduce((s,p)=>s+mins(p.seatedAt-p.checkInAt),0)/seated.length):null;
+  $('sAvg').textContent=avg==null?'–':fmt(avg);
+  $('doneCount').textContent=d.length?seated.length+' seated · '+(d.length-seated.length)+' left':'';
+  $('doneWrap').innerHTML=d.length?`<div class="scroll"><table><thead><tr><th>Party</th><th>Table</th><th>Status</th><th class="n">Quoted</th><th class="n">Actual</th></tr></thead><tbody>${
+    d.map(p=>{const end=p.seatedAt||p.leftAt,a=mins(end-p.checkInAt),diff=p.quoteMin==null?'':a>p.quoteMin?'over':'under';
+      return `<tr><td><b>${esc(p.size)} top</b> ${esc(p.name)}${p.note||(p.tags||[]).length?`<br><span class="note">${esc([...(p.tags||[]),p.note].filter(Boolean).join(', '))}</span>`:''}</td><td>${esc(p.table)}</td><td>${p.status==='seated'?'Seated':'Left'} ${new Date(end).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</td><td class="n">${p.quoteMin==null?'–':p.quoteMin+'m'}</td><td class="n ${diff}">${fmt(a)}</td></tr>`}).join('')
+  }</tbody></table></div>`:'<p class="note" style="margin:0">Nobody seated yet today.</p>';
+}
+
+/* export */
+const exportData=()=>({source:'eggys-host-waitlist',version:1,day:today(),exportedAt:new Date().toISOString(),
+  parties:todays().sort((a,b)=>a.checkInAt-b.checkInAt).map(p=>({id:p.id,linePosition:p.status==='waiting'?p.pos:null,partySize:p.size,guestName:p.name,intendedTable:p.table,
+    noteTags:p.tags||[],note:p.note,status:p.status,checkInAt:new Date(p.checkInAt).toISOString(),seatedAt:p.seatedAt?new Date(p.seatedAt).toISOString():null,
+    leftAt:p.leftAt?new Date(p.leftAt).toISOString():null,quotedWaitMin:p.quoteMin,actualWaitMin:(p.seatedAt||p.leftAt)?mins((p.seatedAt||p.leftAt)-p.checkInAt):null}))});
+$('copyJson').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(exportData(),null,2));toast('Copied today\'s list',null)}catch(e){toast('Copy was blocked by the browser',null)}};
+
+$('today').textContent=new Date().toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'});
+drawForm();render();
+setInterval(render,15000);
+let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}},60000);
+window.addEventListener('online',flush);window.addEventListener('offline',()=>setSync('Offline · saved on this phone'));
+
+/* shared storage: Supabase (config in config.js) */
+$('dlJson').hidden=false;
+$('dlJson').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(exportData(),null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=u;a.download='eggys-waitlist-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+function merge(r){const l=S.parties[r.id];if(!l||(r.updatedAt||0)>(l.updatedAt||0)){S.parties[r.id]=r;return true}return false}
+async function pull(){
+  const {data,error}=await db.from('parties').select('*').eq('day',today());
+  if(error)throw error;
+  let ch=false;for(const r of data)ch=merge(fromRow(r))||ch;
+  if(ch){persist();render()}
+  dbReady=true;flush();
+}
+(()=>{
+  const cfg=window.SUPABASE_CONFIG;
+  if(!window.supabase||!cfg||!cfg.url||!cfg.anonKey){setSync('Saved on this phone · sync not set up');return}
+  try{
+    db=supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:false}});
+    setSync('Connecting…');
+    pull().catch(()=>setSync('Saved on this phone · sync error, retrying'));
+    db.channel('parties').on('postgres_changes',{event:'*',schema:'public',table:'parties'},ev=>{
+      const r=ev.new;if(!r||!r.id||r.day!==today())return;
+      if(merge(fromRow(r))){persist();render()}
+    }).subscribe(st=>{if(st==='SUBSCRIBED')pull().catch(()=>{})});
+    window.addEventListener('online',()=>pull().catch(()=>{}));
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull().catch(()=>{})});
+  }catch(e){setSync('Saved on this phone · sync off')}
+})();
+}
+</script>
+</body>
+</html>
