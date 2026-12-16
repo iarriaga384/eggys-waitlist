@@ -116,6 +116,15 @@ ol,ul{list-style:none;margin:0;padding:0}
 .fld+.fld::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
 .fld input{border:0;background:none;font-size:17px;padding:11px 0;outline:0;width:100%;text-align:left}
 .fld input::placeholder{color:var(--label3)}
+.prow{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:0 16px;text-align:left;position:relative}
+.prow .v{color:var(--label2);transition:color .2s}.prow[aria-expanded=true] .v{color:var(--tint)}
+.wheel{position:relative;height:0;overflow:hidden;transition:height .45s var(--spring)}
+.wheel.open{height:196px}
+.wheel::before{content:"";position:absolute;left:8px;right:8px;top:80px;height:36px;border-radius:8px;background:var(--fill);pointer-events:none}
+.wheel .sc{position:relative;height:196px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;padding:80px 0;-webkit-mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);overscroll-behavior:contain}
+.wheel .sc::-webkit-scrollbar{display:none}
+.wheel .sc div{height:36px;line-height:36px;text-align:center;font-size:21px;letter-spacing:.35px;scroll-snap-align:center;scroll-snap-stop:always;cursor:pointer;font-variant-numeric:tabular-nums}
+.list .wheel+*::before,.list .prow+.prow::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{min-height:36px;padding:0 14px;border-radius:18px;background:var(--cell);font-size:15px;font-weight:500;letter-spacing:-.24px;transition:background .2s,transform .25s var(--spring)}
 .chips button[aria-pressed=true]{background:var(--tintFill);color:var(--onTint)}
@@ -207,8 +216,10 @@ ol,ul{list-style:none;margin:0;padding:0}
 {
 const K='eggys-waitlist-v1';
 const SIZES=[1,2,3,4,5,6,7,8,9,10,11,12,14,16,20];
-const CHIPS=['Kids','High Chair','Birthday','Anniversary','Allergy','Patio','Booth','Wheelchair'];
-const QUOTES=[null,5,10,15,20,30,45,60];
+const CHIPS=['Kids','High Chair','Birthday','Anniversary','Allergy','Booth','Wheelchair'];
+const NOTES=[null,...CHIPS];
+const QUOTES=[null,0,5,10,15,20,25,30,35,40,45,50,55,60,75,90];
+const qLabel=v=>v==null?'None':v===0?'No Wait':v+' min';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dayOf=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -400,13 +411,16 @@ function openSheet(id){
   const pos=id?w.findIndex(x=>x.id===id)+1:w.length+1;
   $('sbody').innerHTML=`<p class="cap">Party Size</p><div class="sizes" id="dSizes" role="radiogroup" aria-label="Party size"></div>
 <p class="cap">Guest</p><div class="list"><label class="fld"><span>Name</span><input id="dName" placeholder="Optional" autocomplete="off" enterkeyhint="next"></label>
-<label class="fld"><span>Table</span><input id="dTable" placeholder="e.g. 12 or Patio 3" autocomplete="off" enterkeyhint="done"></label></div>
-<p class="cap">Notes</p><div class="chips" id="dChips"></div><div class="list"><label class="fld" style="grid-template-columns:minmax(0,1fr)"><input id="dNote" placeholder="Add a note, like 2 kids or stroller" autocomplete="off" enterkeyhint="done" aria-label="Note"></label></div>
-<p class="cap">Quoted Wait</p><div class="chips" id="dQuote"></div>
+<label class="fld"><span>Table</span><input id="dTable" placeholder="e.g. 12" autocomplete="off" enterkeyhint="done" inputmode="numeric" pattern="[0-9]*"></label></div>
+<p class="cap">Notes</p><div class="list"><button type="button" class="prow" id="pNote" aria-expanded="false"><span>Special Note</span><span class="v" id="vNote"></span></button><div class="wheel" id="wNote"><div class="sc" role="listbox" aria-label="Special note"></div></div>
+<label class="fld" style="grid-template-columns:minmax(0,1fr)"><input id="dNote" placeholder="Add details, like 2 kids or stroller" autocomplete="off" enterkeyhint="done" aria-label="Note details"></label></div>
+<p class="cap">Quoted Wait</p><div class="list"><button type="button" class="prow" id="pQ" aria-expanded="false"><span>Quoted Wait</span><span class="v" id="vQ"></span></button><div class="wheel" id="wQ"><div class="sc" role="listbox" aria-label="Quoted wait"></div></div></div>
 ${id?`<p class="cap">Status</p><div class="big"><button type="button" class="s" id="dSeat">Seated</button><button type="button" class="l" id="dLeft">Left</button></div>
 <p class="meta">Checked in ${clock(draft.checkInAt)} · #${pos} in line</p><button type="button" class="danger" id="dDel">Remove from List</button>`:`<p class="meta">Goes to the back of the line, #${pos}.</p>`}`;
   $('dName').value=draft.name||'';$('dTable').value=draft.table||'';$('dNote').value=draft.note||'';
   drawDraft();
+  wheel('pNote','wNote','vNote',NOTES,v=>v||'None',()=>draft.tags[0]??null,v=>{draft.tags=v?[v]:[]});
+  wheel('pQ','wQ','vQ',QUOTES,qLabel,()=>draft.quoteMin,v=>{draft.quoteMin=v});
   $('dName').oninput=e=>{draft.name=e.target.value};$('dTable').oninput=e=>{draft.table=e.target.value};$('dNote').oninput=e=>{draft.note=e.target.value};
   for(const k of ['dName','dTable','dNote'])$(k).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();k==='dName'?$('dTable').focus():e.target.blur()}};
   if(id){$('dSeat').onclick=()=>{save(true);closeSheet();finish(id,'seated')};$('dLeft').onclick=()=>{save(true);closeSheet();finish(id,'left')};$('dDel').onclick=()=>{closeSheet();remove(id)}}
@@ -415,11 +429,29 @@ ${id?`<p class="cap">Status</p><div class="big"><button type="button" class="s" 
   $('sbody').scrollTop=0;
   setTimeout(()=>{const b=$('dSizes').querySelector('[aria-pressed=true]');if(b)b.scrollIntoView({inline:'center',block:'nearest'})},50);
 }
+/* iOS-style inline wheel picker */
+function wheel(rowId,wrapId,valId,items,lab,get,set){
+  const row=$(rowId),wrap=$(wrapId),sc=wrap.querySelector('.sc'),H=36;
+  const cur=()=>{const i=items.indexOf(get());return i<0?0:i};
+  sc.innerHTML=items.map((v,i)=>`<div role="option" data-i="${i}">${esc(lab(v))}</div>`).join('');
+  const kids=[...sc.children];let last=cur(),raf=0;
+  $(valId).textContent=lab(items[last]);
+  const paint=()=>{raf=0;const mid=sc.scrollTop+98;
+    for(const k of kids){const d=(k.offsetTop+H/2-mid)/H;const a=Math.max(-1,Math.min(1,d/3.2));
+      k.style.transform=`perspective(400px) rotateX(${-a*62}deg) scale(${1-Math.abs(a)*.12})`;k.style.opacity=String(1-Math.min(1,Math.abs(d)*.22));k.setAttribute('aria-selected',Math.round(d)===0)}
+    const i=Math.max(0,Math.min(items.length-1,Math.round(sc.scrollTop/H)));
+    if(i!==last){last=i;set(items[i]);$(valId).textContent=lab(items[i]);haptic()}};
+  sc.onscroll=()=>{if(!raf)raf=requestAnimationFrame(paint)};
+  sc.onclick=e=>{const k=e.target.closest('[data-i]');if(k)sc.scrollTo({top:+k.dataset.i*H,behavior:'smooth'})};
+  row.onclick=()=>{const open=!wrap.classList.contains('open');
+    for(const w of document.querySelectorAll('.wheel.open'))if(w!==wrap){w.classList.remove('open');document.querySelector(`[aria-controls="${w.id}"]`)?.setAttribute('aria-expanded','false')}
+    wrap.classList.toggle('open',open);row.setAttribute('aria-expanded',open);haptic();
+    if(open){document.activeElement&&document.activeElement.blur&&document.activeElement!==row&&document.activeElement.blur();sc.scrollTop=cur()*H;paint();setTimeout(()=>wrap.scrollIntoView({block:'nearest',behavior:'smooth'}),200)}};
+  row.setAttribute('aria-controls',wrapId);
+}
 function drawDraft(){
   const tap=(el,items,lab,on,f)=>{el.innerHTML=items.map((v,i)=>`<button type="button" data-i="${i}" aria-pressed="${on(v)}">${esc(lab(v))}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;haptic();f(items[+b.dataset.i]);drawDraft()}};
   tap($('dSizes'),SIZES,v=>v,v=>v===draft.size,v=>{draft.size=v});
-  tap($('dChips'),CHIPS,v=>v,v=>draft.tags.includes(v),v=>{draft.tags=draft.tags.includes(v)?draft.tags.filter(t=>t!==v):[...draft.tags,v]});
-  tap($('dQuote'),QUOTES,v=>v==null?'None':v+' min',v=>v===draft.quoteMin,v=>{draft.quoteMin=v});
   $('sSave').disabled=!draft.size;
 }
 function save(silent){
